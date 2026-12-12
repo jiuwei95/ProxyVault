@@ -1,0 +1,24 @@
+#!name = 领克 App 每日签到与任务
+#!desc = 自动抓取登录 token，过期自动续期，每天定时完成签到并汇总连签、任务进度与积分
+#!author = Jiuwei
+#!homepage = https://github.com/jiuwei95/ProxyVault
+#!icon = https://app-cdn.lynkco.com/lynkco-images/lynkco-mock/logo2.png
+#!loon_version = 3.5.1(983)
+#!date = 2026-12-12
+#!tag = 签到,领克
+
+[Argument]
+cron = input,"17 7 * * *",type=string,tag=签到时间,desc=cron 表达式「分 时 日 月 周」，默认每天 07:17
+
+[Script]
+# 抓 token：登录 / 刷新 / 换取 token 的响应
+response if ${url} ~= /^https?:\/\/(app-services\.lynkco\.com\.cn|app-api-gw-toc\.lynkco\.com|h5-api\.lynkco\.com)\/.*(login|refresh|token)/ then script("https://raw.githubusercontent.com/jiuwei95/ProxyVault/main/scripts/lynkco-sign/lynkco_token.js") with tag="领克 token 登录响应", timeout=10, requires_body=true
+
+# 抓 token + 设备上下文：任意已登录业务请求
+request if ${url} ~= /^https?:\/\/(app-api-gw-toc\.lynkco\.com|h5-api\.lynkco\.com)\/up\/api\// then script("https://raw.githubusercontent.com/jiuwei95/ProxyVault/main/scripts/lynkco-sign/lynkco_token.js") with tag="领克 token 请求头", timeout=10
+
+# 每日签到与任务
+cron ${cron} then script("https://raw.githubusercontent.com/jiuwei95/ProxyVault/main/scripts/lynkco-sign/lynkco_sign.js") with tag="领克每日签到", timeout=60, img_url="https://app-cdn.lynkco.com/lynkco-images/lynkco-mock/logo2.png"
+
+[Mitm]
+hostname = app-api-gw-toc.lynkco.com, h5-api.lynkco.com, app-services.lynkco.com.cn

@@ -1,0 +1,22 @@
+#!name=领克 App 每日签到与任务
+#!desc=自动抓取登录 token，过期自动续期，每天定时完成签到并汇总连签、任务进度与积分。适用于 Surge、Shadowrocket。
+#!author=Jiuwei
+#!homepage=https://github.com/jiuwei95/ProxyVault
+#!icon=https://app-cdn.lynkco.com/lynkco-images/lynkco-mock/logo2.png
+#!category=签到
+#!date=2026-12-12
+#!arguments=hour:7,minute:17
+#!arguments-desc=签到时间（北京时间）：hour 填 0-23 的小时，minute 填 0-59 的分钟。默认每天 07:17。
+
+[Script]
+# 抓 token：登录 / 刷新 / 换取 token 的响应
+lynkco_token_login = type=http-response, pattern=^https?:\/\/(app-services\.lynkco\.com\.cn|app-api-gw-toc\.lynkco\.com|h5-api\.lynkco\.com)\/.*(login|refresh|token), requires-body=true, timeout=10, script-path=https://raw.githubusercontent.com/jiuwei95/ProxyVault/main/scripts/lynkco-sign/lynkco_token.js
+
+# 抓 token + 设备上下文：任意已登录业务请求
+lynkco_token_request = type=http-request, pattern=^https?:\/\/(app-api-gw-toc\.lynkco\.com|h5-api\.lynkco\.com)\/up\/api\/, timeout=10, script-path=https://raw.githubusercontent.com/jiuwei95/ProxyVault/main/scripts/lynkco-sign/lynkco_token.js
+
+# 每日签到与任务
+lynkco_daily_sign = type=cron, cronexp="{{{minute}}} {{{hour}}} * * *", wake-system=1, timeout=60, script-path=https://raw.githubusercontent.com/jiuwei95/ProxyVault/main/scripts/lynkco-sign/lynkco_sign.js
+
+[MITM]
+hostname = %APPEND% app-api-gw-toc.lynkco.com, h5-api.lynkco.com, app-services.lynkco.com.cn

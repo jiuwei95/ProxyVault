@@ -1,0 +1,10 @@
+{
+  "name": "领克 App 每日签到与任务",
+  "description": "作者 Jiuwei。每天 07:17 自动签到并汇总任务进度，token 过期自动续期，通过 addons 自动关联重写引用抓取 token。改时间见仓库 README。",
+  "task": [
+    {
+      "config": "17 7 * * * https://raw.githubusercontent.com/jiuwei95/ProxyVault/main/scripts/lynkco-sign/lynkco_sign.js, tag=领克签到, img-url=https://app-cdn.lynkco.com/lynkco-images/lynkco-mock/logo2.png, enabled=true",
+      "addons": "https://raw.githubusercontent.com/jiuwei95/ProxyVault/main/quantumultx/rewrite/lynkco-sign/LynkCo-Sign.conf"
+    }
+  ]
+}

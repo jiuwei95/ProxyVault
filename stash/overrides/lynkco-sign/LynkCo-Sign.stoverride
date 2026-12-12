@@ -1,0 +1,48 @@
+name: 领克 App 每日签到与任务
+desc: 自动抓取登录 token，过期自动续期，每天定时完成签到并汇总连签、任务进度与积分
+author: Jiuwei
+homepage: https://github.com/jiuwei95/ProxyVault
+icon: https://app-cdn.lynkco.com/lynkco-images/lynkco-mock/logo2.png
+category: 签到
+date: 2026-12-12
+
+arguments-version: 1
+arguments:
+  cron:
+    type: input
+    title: 签到时间
+    description: cron 表达式「分 时 日 月 周」，默认每天 07:17
+    default: '17 7 * * *'
+    required: true
+
+http:
+  mitm:
+    - app-api-gw-toc.lynkco.com
+    - h5-api.lynkco.com
+    - app-services.lynkco.com.cn
+  script:
+    # 抓 token：登录 / 刷新 / 换取 token 的响应
+    - match: '^https?:\/\/(app-services\.lynkco\.com\.cn|app-api-gw-toc\.lynkco\.com|h5-api\.lynkco\.com)\/.*(login|refresh|token)'
+      name: lynkco_token
+      type: response
+      require-body: true
+      timeout: 10
+    # 抓 token + 设备上下文：任意已登录业务请求
+    - match: '^https?:\/\/(app-api-gw-toc\.lynkco\.com|h5-api\.lynkco\.com)\/up\/api\/'
+      name: lynkco_token
+      type: request
+      timeout: 10
+
+cron:
+  script:
+    - name: lynkco_sign
+      cron: '${args.cron}'
+      timeout: 60
+
+script-providers:
+  lynkco_token:
+    url: https://raw.githubusercontent.com/jiuwei95/ProxyVault/main/scripts/lynkco-sign/lynkco_token.js
+    interval: 86400
+  lynkco_sign:
+    url: https://raw.githubusercontent.com/jiuwei95/ProxyVault/main/scripts/lynkco-sign/lynkco_sign.js
+    interval: 86400
